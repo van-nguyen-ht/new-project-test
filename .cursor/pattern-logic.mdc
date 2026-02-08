@@ -1,0 +1,9 @@
+A Login Pattern is not defined by a button. It is defined by a Gateway State.
+
+Example A (Direct): wise.com/login — This is a dedicated auth page.
+
+Example B (Contextual): wise.com/register?redirectUrl=... — This is an onboarding/auth flow.
+
+The Rule: If a link contains keywords like login, auth, signin, register, or onboarding, it is a 'Pattern Candidate'.
+
+The Audit: The scraper must navigate to these candidates. If it finds an <input type="email"> or <input type="password">, it is a confirmed pattern. Return the final URL of this page as the result.

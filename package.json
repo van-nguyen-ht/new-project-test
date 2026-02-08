@@ -4,7 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "figma:parse": "node figmaParser.js",
+    "match": "node scripts/matchFigmaToWebsite.js",
+    "dev": "concurrently -n fe,be \"vite\" \"npm run dev --prefix server\"",
+    "dev:fe": "vite",
+    "dev:server": "npm run dev --prefix server",
+    "dev:all": "npm run dev",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -15,6 +20,9 @@
     "deploy": "vercel --prod"
   },
   "dependencies": {
+    "lucide-react": "^0.460.0",
+    "openai": "^4.73.0",
+    "playwright": "^1.49.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
@@ -39,6 +47,7 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "vite": "^7.2.4",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "concurrently": "^9.1.0"
   }
 }

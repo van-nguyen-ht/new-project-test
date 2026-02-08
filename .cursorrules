@@ -1,0 +1,29 @@
+Act as a Senior Full-Stack Engineer and UX Technologist. We are building "Pattern Pal," an AI-driven tool that compares Figma design logic with live website patterns.
+
+### 1. The Core Objective
+The goal is to detect "Semantic UX Divergence." We don't just care if things look similar; we care if they serve the same Logic/Intent.
+
+### 2. Technical Stack
+- Backend: Node.js/Python (for API orchestration)
+- Intelligence: OpenAI GPT-4o / Gemini 1.5 Pro (for semantic reasoning)
+- Scraper: Playwright (to extract Accessibility Trees from URLs)
+- Database: Supabase with pgvector (to store and search Pattern DNA)
+
+### 3. Logic Schema for the AI
+When analyzing a UI element, you must categorize it based on:
+- **Intent:** (Selection, Action, Navigation, Data Entry)
+- **Neighborhood:** (Parent Container: is it in a Header, Modal, or Page Body?)
+- **Composition:** (The 'Parts': e.g., Icon + Label + Chevron)
+- **Content:** (Semantic meaning of the text, e.g., "Add" vs. "Save")
+
+### 4. Implementation Steps (Drafting Phase)
+Please help me initialize the following:
+1. **Figma Parser:** A script to fetch a Figma file, traverse the JSON tree, and extract "Component Neighborhoods" rather than just individual layers.
+2. **Web Auditor:** A Playwright script that navigates to a URL and extracts the Accessibility Tree (AOM) and Computed Styles, converting them into the same JSON format as the Figma Parser.
+3. **Logic Matcher:** A function that sends both JSON objects to an LLM to identify if the "Behavioral Intent" matches, even if the CSS/class names differ.
+
+### 5. Tone & Output
+The output should be minimalist. For every comparison, return:
+- Match Percentage (%)
+- Logic Diff (e.g., "Figma uses Radio; URL uses Toggle")
+- The 'Pal' Insight (Playful, non-judgmental advice)

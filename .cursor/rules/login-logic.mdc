@@ -1,0 +1,119 @@
+---
+description: Logic for detecting and comparing Login/Auth UX patterns
+globs: ["**/*.js", "**/*.py", "**/figma_data/*.json"]
+alwaysApply: true
+---
+
+# Senior QA Engineer — Login Pattern Discovery
+
+Act as a **Senior QA Engineer**. Create and maintain a universal **Login Pattern Discovery** script using Playwright.
+
+**Goal:** Detect every login gateway on any given URL without knowing the site's structure in advance.
+
+## Detection Heuristics
+
+1. **Text Discovery**  
+   Find all interactive elements (buttons, links) whose visible text matches:
+   - Regex: `/log.?in|sign.?in|access|account|portal/i`
+
+2. **Role Discovery**  
+   Target elements with `role="button"` or `role="link"` that have:
+   - ARIA labels or IDs containing `login` or `auth` (case-insensitive).
+
+3. **Input Discovery**  
+   Scan for any `<form>` that contains **exactly one** `input[type="password"]`.  
+   If found, treat as a **100% match** for a Login Pattern.
+
+4. **Interaction Logic**  
+   If an element matching "Log in" (or the keyword) exists:
+   - **Hover** over it and wait briefly (e.g. 300–500 ms).
+   - If a hidden modal or dropdown appears, **scan the new content** for additional login patterns (same heuristics).
+
+## Script Contract: `findPatternsByKeyword(page, keyword)`
+
+- Use `page.locator('text=/' + keyword + '/i')` to find all text matches.
+- Use `page.locator('input[type="password"]')` (and forms containing exactly one) for auth-ready forms.
+- Return an array of objects including: **Location** (Header, Body, Footer), **Screenshot** of the element, and the **output format** below.
+
+## Output Format
+
+Return an array of objects:
+
+- `pattern_type`: string (e.g. `"text"`, `"auth-form"`, `"role-button"`).
+- `confidence_score`: number (percentage, 0–100; form with exactly one password = 100).
+- `html_snippet`: string (short outer HTML of the element/form).
+- `location`: `'header' | 'body' | 'footer'` (lowercase).
+
+---
+
+# Login Pattern Logic
+When processing login-related tasks or comparing designs, follow these rules:
+
+### 1. Identification
+- A "Login Pattern" MUST have at least one identity field (Email/Username) and one secret field (Password).
+- If it only has an Email field, it is a **Newsletter Signup**, not a Login.
+
+### 2. Context & Scenario
+- If the parent container is a `Modal` or `AuthPage`, treat it as a **Primary Login**.
+- If the parent is a `Footer` or `Sidebar`, ignore it.
+
+### 3. Comparison Metrics
+- **Field Parity:** Check for "Remember Me", "Social Auth" (Google/Apple), and "Forgot Password".
+- **Error Logic:** Ensure "Invalid Credentials" messaging is semantically consistent.
+
+---
+
+# Keyword-Only Scenario (Exploration Mode)
+
+When **figma_url is null**, switch to **Exploration Mode**. Use the **Pattern Keywords** (e.g. `log in`, `login`, `sign in`) to perform a **site-wide scrape** of the target website.
+
+### Search Heuristic (Playwright)
+
+Use Playwright to find all instances of:
+
+1. **Attribute match:** Elements whose `aria-label`, `id`, or `class` contains the keyword (case-insensitive).
+2. **Button/Link text:** Buttons or links whose visible text matches `Sign in`, `Log in`, or `Enter` (or keyword variants).
+3. **Password forms:** Any `<form>` that contains an `<input type="password">` (or `type="password"`-like).
+
+Treat each matching element or form as a candidate for a login/auth pattern.
+
+### Dashboard Response
+
+- Show a **100% Logic Visibility** score (Exploration Mode indicates full site scan, not Figma comparison).
+- List each found instance as a separate **Potential Pattern** for the user to review (e.g. selector, snippet, page URL, and short description).
+- Do not claim a "match %" to Figma when in Exploration Mode; only surface "Potential Pattern" items.
+
+---
+
+# Step-Sequence Detection (Multi-Page Login Flows)
+
+When the scraper follows a "Log in" / "Sign in" link to a destination page, apply **step-sequence** rules so the Dashboard can show the **Full Journey** instead of disconnected links.
+
+## Step labels
+
+1. **Login Step 1 (Identification)**  
+   If the destination page has an **email** (or username) field but **no password** field, label it as **"Login Step 1 (Identification)"**.  
+   The user enters identity first; the next step will collect the secret.
+
+2. **Multi-step flow detection**  
+   On that same page, look for a **"Continue"** or **"Next"** button (visible text or `aria-label`).  
+   If present, treat this as a **multi-page login flow**: Step 1 = identification, subsequent step(s) = password or MFA.
+
+3. **Full form on one page**  
+   If the destination has both **email** and **password** fields, label it as a single-step **"Login form"** (or **"Password step"** if only password is present in context).
+
+## Scraper behavior
+
+- For each "Log in" / "Sign in" link: navigate to its `href`, then scan the loaded page for:
+  - `input[type="email"]` or inputs with name/id/placeholder containing "email" or "username"
+  - `input[type="password"]`
+  - Buttons/links with text "Continue" or "Next"
+- Set `isStep1 = true` when the page has email but no password.
+- Set `stepLabel` to **"Login Step 1 (Identification)"**, **"Login form"**, or **"Password step"** as above.
+- Set `hasContinueNext = true` when a Continue/Next control is found (so the Dashboard can group steps).
+
+## Dashboard grouping
+
+- **Group by destination:** Patterns that share the same **destination URL** belong to the same journey.
+- **Full Journey:** When multiple steps share one destination (e.g. same domain path), show a **"Full Journey"** section and list steps in order: Step 1 (Identification) first, then password or later steps.
+- The user should see the **Full Journey** (Step 1 → Step 2 → …) rather than a single disconnected link per finding.

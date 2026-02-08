@@ -1,0 +1,14 @@
+# Login UX Pattern Definition
+
+A 'Login Pattern' is not a single element; it is a sequence. When auditing, identify these three states:
+
+1. **Entry Point (Trigger):** - UI: A button or link. 
+   - Keywords: 'Log in', 'Sign in', 'Account', 'Portal'.
+   - Action: This must be clicked to reach the gateway.
+
+2. **The Gateway (Form):** - Attributes: Must contain `type="email"` or `type="password"`.
+   - Logic: If only email is visible, it is a 'Multi-step Identity' pattern (common in Atlassian/Google).
+
+3. **The Destination (Success):**
+   - The final URL after the entry point is clicked.
+   - Metadata: Capturing the form's fields is more important than capturing the homepage button.

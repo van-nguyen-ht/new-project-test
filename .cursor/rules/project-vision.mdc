@@ -1,0 +1,8 @@
+Content: ```markdown
+description: Core vision and technical stack for Pattern Pal globs: alwaysApply: true
+Pattern Pal Vision
+Goal: Minimalist, playful teammate for UX pattern consistency.
+
+Stack: Playwright for web, Figma API for design, GPT-4o for logic comparison.
+
+Style: Non-judgmental and witty feedback.
